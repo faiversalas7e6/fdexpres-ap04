@@ -1,0 +1,70 @@
+# =====================================================================
+# Entorno de TEST · FD Expres 
+# =====================================================================
+name: fdexpres-test
+
+services:
+
+  # ---- Proxy inverso: la puerta de entrada -------------------------
+  proxy:
+    image: nginx:stable-alpine
+    ports:
+      - "80:80"                         # puerto de la VM : puerto del contenedor
+    volumes:
+      # Nuestra configuración, montada en solo lectura (:ro)
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - wordpress
+    restart: unless-stopped
+
+  # ---- WordPress con el plugin (nuestra imagen) --------------------
+  wordpress:
+    # Se descarga de DockerHub. Si todavía no está subida, se puede
+    # construir aquí con: docker compose -f docker-compose.test.yml up -d --build
+    image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/fdexpres-cms:1.0.0
+    build: .
+    init: true                          # recoge el proceso que activa el plugin al terminar
+    environment:
+      WORDPRESS_DB_HOST: db             # nombre del servicio de la base de datos
+      WORDPRESS_DB_NAME: ${DB_NAME:?Falta DB_NAME en el .env}
+      WORDPRESS_DB_USER: ${DB_USER:?Falta DB_USER en el .env}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
+    # Sin "ports": no se publica, solo se llega a través del proxy.
+    depends_on:
+      db:
+        condition: service_healthy      # espera a que MariaDB esté lista
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  # ---- Base de datos ------------------------------------------------
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?Falta DB_NAME en el .env}
+      MARIADB_USER: ${DB_USER:?Falta DB_USER en el .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el .env}
+    volumes:
+      - db_data:/var/lib/mysql          # los datos sobreviven a "down" (no usar "down -v")
+    healthcheck:
+      # Script que trae la imagen oficial para saber si MariaDB ya acepta conexiones
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  # ---- IA local (Ollama) -------------------------------------------
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama_data:/root/.ollama       # los modelos descargados se conservan
+    # Sin "ports": el plugin llega por http://ollama:11434 dentro de la red interna.
+    restart: unless-stopped
+
+# Volúmenes con nombre: guardan los datos fuera de los contenedores
+volumes:
+  db_data:
+  ollama_data:
