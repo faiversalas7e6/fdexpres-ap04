@@ -17,10 +17,9 @@ services:
       - wordpress
     restart: unless-stopped
 
-  # ---- WordPress con el plugin (nuestra imagen) --------------------
+  # ---- WordPress con el plugin --------------------
   wordpress:
     # Se descarga de DockerHub. Si todavía no está subida, se puede
-    # construir aquí con: docker compose -f docker-compose.test.yml up -d --build
     image: ${DOCKERHUB_USER:?Falta DOCKERHUB_USER en el .env}/fdexpres-cms:1.0.0
     build: .
     init: true                          # recoge el proceso que activa el plugin al terminar
@@ -29,7 +28,6 @@ services:
       WORDPRESS_DB_NAME: ${DB_NAME:?Falta DB_NAME en el .env}
       WORDPRESS_DB_USER: ${DB_USER:?Falta DB_USER en el .env}
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
-    # Sin "ports": no se publica, solo se llega a través del proxy.
     depends_on:
       db:
         condition: service_healthy      # espera a que MariaDB esté lista

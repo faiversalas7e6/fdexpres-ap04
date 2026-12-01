@@ -1,3 +1,1 @@
-# Los scripts de shell siempre con final de línea de Linux (LF),
-# aunque se clonen o editen en Windows. Si no, el contenedor no arranca.
 *.sh text eol=lf

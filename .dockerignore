@@ -1,20 +1,15 @@
 # .dockerignore
-# Lo que pone aquí NO se envía a Docker al construir y NO entra en la imagen.
 
-# Contraseñas: nunca dentro de la imagen (la imagen se publica en DockerHub)
 .env
 .env.*
 
-# Git y archivos del repositorio
 .git
 .gitignore
 .gitattributes
 
-# Archivos de despliegue: no hacen falta dentro de la imagen
 docker-compose*.yml
 nginx/
 
-# Documentación, capturas y pruebas
 *.md
 docs/
 capturas/

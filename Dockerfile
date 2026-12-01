@@ -1,19 +1,13 @@
 # =====================================================================
-#  Imagen propia FD Expres · AP04 · Ejercicio 2, Tarea 1
-#  WordPress (CMS de la Parte 1) + plugin fdexpres-sentiment + WP-CLI
+#  Imagen propia FD Expres · AP04
 # =====================================================================
 
 FROM wordpress:cli AS wpcli
 
 # ---------------------------------------------------------------------
-# Imagen final. Buena práctica 1: imagen base OFICIAL de WordPress,
-# la misma que usamos en desarrollo (AP03), así no hay diferencias
-# entre entornos.
-# ---------------------------------------------------------------------
+# Imagen final. 
 FROM wordpress:php8.3-apache
 
-# Buena práctica 6: etiquetado. Metadatos estándar (OCI) con la versión.
-# La versión 1.0.0 también va en el tag al construir (no usamos "latest").
 LABEL org.opencontainers.image.title="fdexpres-cms" \
       org.opencontainers.image.description="WordPress de FD Expres con el plugin de análisis de sentimiento" \
       org.opencontainers.image.version="1.0.0" \
